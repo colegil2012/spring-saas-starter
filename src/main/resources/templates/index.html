@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${appName}">SaaS Starter</title>
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!--
+    Aesthetic note: this landing intentionally uses a different visual
+    language from `marketing-site-starter`. That template is editorial /
+    craft-oriented; this one is technical / utilitarian — appropriate for
+    B2B SaaS and internal tools. Sharp grid, chartreuse accent on near-black,
+    monospaced details. Different aesthetic, same engineering quality.
+-->
+
+<header class="topbar">
+    <div class="brand">
+        <span class="logo">◇</span>
+        <span class="wordmark" th:text="${appName}">app</span>
+    </div>
+    <nav class="topnav">
+        <a href="#features">features</a>
+        <a href="#stack">stack</a>
+        <a href="/api/projects" class="cta">Open app →</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="hero-grid">
+            <aside class="meta">
+                <div class="meta-row">
+                    <span class="label">build</span>
+                    <span class="value">v0.1.0</span>
+                </div>
+                <div class="meta-row">
+                    <span class="label">runtime</span>
+                    <span class="value">spring-boot 3.4 / java 21</span>
+                </div>
+                <div class="meta-row">
+                    <span class="label">datastore</span>
+                    <span class="value">mongodb</span>
+                </div>
+                <div class="meta-row">
+                    <span class="label">auth</span>
+                    <span class="value">keycloak / oidc</span>
+                </div>
+                <div class="meta-row">
+                    <span class="label">client</span>
+                    <span class="value" th:text="${clientId}">unset</span>
+                </div>
+            </aside>
+
+            <div class="lede">
+                <h1>
+                    Custom business apps,<br>
+                    <em>built on a stack</em><br>
+                    you can hand off.
+                </h1>
+                <p class="sub">
+                    A productionized Spring Boot starter with first-class
+                    integrations to identity, mail, and AI services. Designed
+                    to be deployed once and customized many times — the
+                    workhorse template.
+                </p>
+                <div class="ctas">
+                    <a class="btn-primary" href="/api/projects">Open the app</a>
+                    <a class="btn-ghost" href="https://github.com/yourorg/springboot-saas-starter">github →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <h2 class="section-title">Capabilities <span class="hash">// 04</span></h2>
+        <div class="feature-grid">
+            <div class="feature">
+                <div class="feature-num">01</div>
+                <h3>Modular monolith</h3>
+                <p>One deployable per client, with shared services for the cross-cutting concerns. Easy to operate, easy to evolve.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-num">02</div>
+                <h3>Auth out-of-box</h3>
+                <p>OAuth2 Resource Server with Keycloak realm role mapping. Toggle dev-mode for local work without an IdP running.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-num">03</div>
+                <h3>Notification client</h3>
+                <p>Single API for email + SMS + push. Mocks locally, hits the shared Notification Service in production.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-num">04</div>
+                <h3>AI Gateway client</h3>
+                <p>Drop-in client for LLM-powered features. Templates managed centrally; per-client budgets and rate limits enforced upstream.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-num">05</div>
+                <h3>Observability</h3>
+                <p>Actuator + Prometheus metrics out of the box. Tagged with client_id so the dashboards just work.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-num">06</div>
+                <h3>Test ergonomics</h3>
+                <p>Testcontainers for MongoDB integration tests. spring-security-test for slicing through auth.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="stack" id="stack">
+        <h2 class="section-title">Stack <span class="hash">// 05</span></h2>
+        <pre class="stack-code">
+<span class="kw">runtime</span>     ── spring-boot 3.4.1, java 21
+<span class="kw">web</span>         ── spring-mvc, thymeleaf, htmx (cdn)
+<span class="kw">persistence</span> ── spring-data-mongodb, mongo 7
+<span class="kw">security</span>    ── oauth2-resource-server, keycloak
+<span class="kw">validation</span>  ── jakarta-validation
+<span class="kw">observe</span>     ── actuator, micrometer, prometheus
+<span class="kw">test</span>        ── junit-5, testcontainers
+<span class="kw">build</span>       ── maven, multi-stage docker
+        </pre>
+    </section>
+</main>
+
+<footer>
+    <div class="footer-row">
+        <span>©  <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2026</span> [Your Consultancy]</span>
+        <span class="mono">build: <span th:text="${appName}">app</span> · client: <span th:text="${clientId}">unset</span></span>
+    </div>
+</footer>
+
+</body>
+</html>

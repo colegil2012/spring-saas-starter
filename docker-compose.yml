@@ -1,0 +1,76 @@
+# =============================================================================
+# docker-compose for local development
+# =============================================================================
+# Brings up the full stack: app + MongoDB + Keycloak.
+# - First boot: Keycloak takes ~30s to import the dev realm.
+# - The app waits on healthchecks before starting.
+#
+# Quick start:
+#   cp .env.example .env
+#   docker compose up
+#
+# Then:
+#   - App:       http://localhost:8080
+#   - Keycloak:  http://localhost:8081  (admin / admin)
+#   - Mongo:     mongodb://localhost:27017
+# =============================================================================
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  keycloak:
+    # Keycloak 26 in dev mode for local — DO NOT use start-dev in production.
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm"]
+    restart: unless-stopped
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8081:8080"
+    volumes:
+      # Mount a starter realm so the app's expected issuer-uri resolves on first boot.
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      # 26.x exposes /health on the management port (9000) by default
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 && echo -e 'GET /realms/saas-starter-dev HTTP/1.1\\nHost: localhost\\n\\n' >&3 && cat <&3 | grep -q '200\\|404'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/saas_starter
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/saas-starter-dev
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/saas-starter-dev/protocol/openid-connect/certs
+      AUTH_DISABLED: ${AUTH_DISABLED:-false}
+      CLIENT_ID: ${CLIENT_ID:-saas-starter-dev}
+      NOTIFICATION_SERVICE_URL: ${NOTIFICATION_SERVICE_URL:-mock}
+      NOTIFICATION_SERVICE_KEY: ${NOTIFICATION_SERVICE_KEY:-}
+      AI_GATEWAY_URL: ${AI_GATEWAY_URL:-mock}
+      AI_GATEWAY_KEY: ${AI_GATEWAY_KEY:-}
+
+volumes:
+  mongo-data:

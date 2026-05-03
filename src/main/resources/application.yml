@@ -1,0 +1,114 @@
+# =============================================================================
+# springboot-saas-starter — application configuration
+# =============================================================================
+# Externalize all environment-dependent values to env vars (12-factor).
+# Defaults below are appropriate for local development.
+# =============================================================================
+
+spring:
+  application:
+    name: springboot-saas-starter
+
+  # ---------------------------------------------------------------------------
+  # MongoDB — primary datastore
+  # ---------------------------------------------------------------------------
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/saas_starter}
+      auto-index-creation: true
+
+  # ---------------------------------------------------------------------------
+  # Security — OAuth2 Resource Server (Keycloak)
+  #
+  # By default the app validates JWTs against the Keycloak realm's JWKS
+  # endpoint. With AUTH_DISABLED=true the security filter chain is set
+  # to permit-all (useful for local development before Keycloak is up).
+  # ---------------------------------------------------------------------------
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8081/realms/saas-starter-dev}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8081/realms/saas-starter-dev/protocol/openid-connect/certs}
+
+  # ---------------------------------------------------------------------------
+  # Thymeleaf — server-side templating
+  # ---------------------------------------------------------------------------
+  thymeleaf:
+    cache: ${THYMELEAF_CACHE:false}
+    prefix: classpath:/templates/
+    suffix: .html
+
+# -----------------------------------------------------------------------------
+# Server config
+# -----------------------------------------------------------------------------
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework  # respect X-Forwarded-* from proxy
+  shutdown: graceful
+  compression:
+    enabled: true
+
+# -----------------------------------------------------------------------------
+# Actuator — expose health, info, metrics, prometheus
+# -----------------------------------------------------------------------------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      client_id: ${CLIENT_ID:unset}
+
+# =============================================================================
+# Application-specific config — these map to AppProperties.java
+# =============================================================================
+app:
+  # Identifier for this client deployment. Sent to shared services for
+  # telemetry / billing scoping.
+  client-id: ${CLIENT_ID:saas-starter-dev}
+
+  # Toggle for development without Keycloak running
+  auth:
+    disabled: ${AUTH_DISABLED:false}
+
+  # ---------------------------------------------------------------------------
+  # Shared service clients
+  # ---------------------------------------------------------------------------
+  notifications:
+    base-url: ${NOTIFICATION_SERVICE_URL:mock}
+    api-key: ${NOTIFICATION_SERVICE_KEY:}
+    timeout-seconds: 5
+
+  ai-gateway:
+    base-url: ${AI_GATEWAY_URL:mock}
+    api-key: ${AI_GATEWAY_KEY:}
+    timeout-seconds: 30
+
+  files:
+    # S3-compatible storage (DO Spaces, MinIO, S3, Backblaze B2)
+    endpoint: ${S3_ENDPOINT:}
+    bucket: ${S3_BUCKET:}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
+    public-base-url: ${S3_PUBLIC_BASE:}
+
+# -----------------------------------------------------------------------------
+# Logging
+# -----------------------------------------------------------------------------
+logging:
+  level:
+    root: INFO
+    com.yourconsultancy.template.saas: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
